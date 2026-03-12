@@ -18,7 +18,8 @@ import {
   Camera,
   LogOut,
   MessageCircle,
-  Calendar
+  Calendar,
+  Settings
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Tab, ChatSession, Document, SettingModalType } from '@/lib/minidoc/types';
@@ -79,6 +80,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   const [chatSearchQuery, setChatSearchQuery] = useState('');
   const [selectedGoal, setSelectedGoal] = useState<number | null>(null);
   const [customGoal, setCustomGoal] = useState('');
+  const [openMenuChatId, setOpenMenuChatId] = useState<string | null>(null);
 
   useEffect(() => {
     if (isSidebarOpen) {
@@ -90,6 +92,15 @@ const Sidebar: React.FC<SidebarProps> = ({
       document.body.style.overflow = '';
     };
   }, [isSidebarOpen]);
+
+  // Close menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = () => setOpenMenuChatId(null);
+    if (openMenuChatId) {
+      document.addEventListener('click', handleClickOutside);
+      return () => document.removeEventListener('click', handleClickOutside);
+    }
+  }, [openMenuChatId]);
 
   const triggerUpload = () => {
     fileInputRef.current?.click();
@@ -342,11 +353,11 @@ const Sidebar: React.FC<SidebarProps> = ({
               onClick={() => setActiveTab('settings')}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              className={`w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold transition-all ${
-                activeTab === 'settings' ? 'ring-2 ring-offset-2 ring-emerald-500' : ''
+              className={`w-8 h-8 rounded-lg bg-neutral-100 text-neutral-600 flex items-center justify-center transition-all hover:bg-neutral-200 ${
+                activeTab === 'settings' ? 'bg-emerald-100 text-emerald-600' : ''
               }`}
             >
-              Q
+              <Settings size={16} />
             </motion.button>
           </div>
           
@@ -516,21 +527,54 @@ const Sidebar: React.FC<SidebarProps> = ({
                 {recentChats.filter(chat => chat.title.toLowerCase().includes(chatSearchQuery.toLowerCase())).map((chat) => (
                   <motion.div 
                     key={chat.id} 
-                    onClick={() => loadChat?.(chat.id)} 
+                    onClick={() => {
+                      loadChat?.(chat.id);
+                      setOpenMenuChatId(null);
+                    }} 
                     whileHover={{ scale: 1.01 }}
                     whileTap={{ scale: 0.99 }}
                     className="relative w-full text-left px-3 py-3 rounded-xl text-sm hover:bg-neutral-50 transition-colors cursor-pointer group"
                   >
                     <div className="flex justify-between items-start">
                       <span className="font-medium text-black truncate pr-8">{chat.title}</span>
+                      {/* 3-dot menu button - always visible on mobile, hover on desktop */}
                       <button 
-                        onClick={(e) => { e.stopPropagation(); setDeleteConfirmationId(chat.id); }} 
-                        className="absolute right-2 top-2 p-1 text-neutral-400 hover:text-red-500 rounded-md opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={(e) => { 
+                          e.stopPropagation(); 
+                          setOpenMenuChatId(openMenuChatId === chat.id ? null : chat.id);
+                        }} 
+                        className="absolute right-2 top-2 p-1 text-neutral-400 hover:text-neutral-600 rounded-md opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
                       >
-                        <Trash2 size={14} />
+                        <MoreVertical size={16} />
                       </button>
                     </div>
                     <div className="text-xs text-neutral-400 mt-1">{chat.date}</div>
+                    
+                    {/* Dropdown menu - shows when 3-dot is clicked */}
+                    <AnimatePresence>
+                      {openMenuChatId === chat.id && (
+                        <motion.div
+                          initial={{ opacity: 0, scale: 0.95, y: -5 }}
+                          animate={{ opacity: 1, scale: 1, y: 0 }}
+                          exit={{ opacity: 0, scale: 0.95, y: -5 }}
+                          transition={{ duration: 0.1 }}
+                          onClick={(e) => e.stopPropagation()}
+                          className="absolute right-2 top-8 z-50 bg-white border border-neutral-200 rounded-lg shadow-lg py-1 min-w-[100px]"
+                        >
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDeleteConfirmationId(chat.id);
+                              setOpenMenuChatId(null);
+                            }}
+                            className="w-full px-3 py-2 text-left text-xs font-medium text-red-500 hover:bg-red-50 flex items-center gap-2 transition-colors"
+                          >
+                            <Trash2 size={12} />
+                            Delete
+                          </button>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </motion.div>
                 ))}
               </div>

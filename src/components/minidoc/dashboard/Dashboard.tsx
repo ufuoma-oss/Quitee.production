@@ -182,6 +182,11 @@ const Dashboard: React.FC<DashboardProps> = ({ onSignOut }) => {
         recentChats={recentChats}
         onLogout={handleLogout}
         onDeleteChat={(id) => {
+          // If deleting the current chat, start a new one
+          if (currentChatId === id) {
+            setMessages([]);
+            setCurrentChatId(null);
+          }
           deleteChat(id);
           setRecentChats(getChats());
         }}

@@ -6,6 +6,8 @@ import { cn } from '@/lib/utils';
 import { motion } from 'motion/react';
 import SignIn from '@/components/minidoc/auth/SignIn';
 import Dashboard from '@/components/minidoc/dashboard/Dashboard';
+import TermsOfService from '@/components/minidoc/legal/TermsOfService';
+import PrivacyPolicy from '@/components/minidoc/legal/PrivacyPolicy';
 import { getSession } from '@/lib/minidoc/storage';
 
 // Check if we're on the client
@@ -96,6 +98,24 @@ export default function Home() {
         <main className="min-h-screen bg-white font-sans">
           <SignIn onNavigate={handleNavigate} />
         </main>
+      </div>
+    );
+  }
+
+  // Terms of Service page
+  if (page === 'terms') {
+    return (
+      <div className="min-h-screen bg-white">
+        <TermsOfService onNavigate={handleNavigate} />
+      </div>
+    );
+  }
+
+  // Privacy Policy page
+  if (page === 'privacy') {
+    return (
+      <div className="min-h-screen bg-white">
+        <PrivacyPolicy onNavigate={handleNavigate} />
       </div>
     );
   }
